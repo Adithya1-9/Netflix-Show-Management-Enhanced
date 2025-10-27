@@ -3,6 +3,8 @@ package com.examly.springapp.service;
 import com.examly.springapp.model.Show;
 import com.examly.springapp.repository.ShowRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -39,5 +41,9 @@ public class ShowService {
                     show.setId(id);
                     return showRepository.save(show);
                 });
+    }
+    
+    public Page<Show> getShowsPaginated(Pageable pageable, String genre, String title) {
+        return showRepository.findShowsWithFilters(genre, title, pageable);
     }
 }

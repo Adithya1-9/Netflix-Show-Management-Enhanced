@@ -3,6 +3,8 @@ package com.examly.springapp.service;
 import com.examly.springapp.model.Content;
 import com.examly.springapp.repository.ContentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -38,5 +40,9 @@ public class ContentService {
                     content.setId(id);
                     return contentRepository.save(content);
                 });
+    }
+    
+    public Page<Content> getContentPaginated(Pageable pageable, String type, String status) {
+        return contentRepository.findContentWithFilters(type, status, pageable);
     }
 }

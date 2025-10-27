@@ -3,6 +3,10 @@ package com.examly.springapp.controller;
 import com.examly.springapp.model.Show;
 import com.examly.springapp.service.ShowService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,12 +32,33 @@ public class ShowController {
         
         System.out.println("Received show: " + show);
         Show savedShow = showService.addShow(show);
+        System.out.println("Saved show with ID: " + savedShow.getId());
         return ResponseEntity.ok(savedShow);
     }
     
     @GetMapping("/allShows")
     public ResponseEntity<List<Show>> getAllShows() {
         List<Show> shows = showService.getAllShows();
+        return ResponseEntity.ok(shows);
+    }
+    
+    @GetMapping("/paginated")
+    public ResponseEntity<Page<Show>> getShowsPaginated(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir,
+            @RequestParam(required = false) String genre,
+            @RequestParam(required = false) String title) {
+        
+        System.out.println("Paginated request - page: " + page + ", size: " + size + ", sortBy: " + sortBy + ", genre: " + genre + ", title: " + title);
+        
+        Sort sort = sortDir.equalsIgnoreCase("desc") ? 
+            Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        
+        Page<Show> shows = showService.getShowsPaginated(pageable, genre, title);
+        System.out.println("Found " + shows.getTotalElements() + " shows, returning " + shows.getContent().size() + " items");
         return ResponseEntity.ok(shows);
     }
     
@@ -47,5 +72,11 @@ public class ShowController {
     public ResponseEntity<Show> updateShow(@PathVariable Long id, @RequestBody Show show) {
         Show updated = showService.updateShow(id, show);
         return ResponseEntity.ok(updated);
+    }
+    
+    @GetMapping("/debug")
+    public ResponseEntity<String> debug() {
+        List<Show> allShows = showService.getAllShows();
+        return ResponseEntity.ok("Total shows in database: " + allShows.size() + ". Shows: " + allShows);
     }
 }
